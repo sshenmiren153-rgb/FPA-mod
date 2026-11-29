@@ -15,13 +15,11 @@ import androidx.core.content.ContextCompat;
 
 import com.example.liquidglass.LiquidGlassView;
 
-import eightbitlab.com.blurview.BlurTarget;
-import eightbitlab.com.blurview.BlurView;
 import fun.fpa.R;
 
 /**
  * 玻璃卡片容器：内容放里面，背景按设置自动渲染。
- * 磨砂模式：BlurView 实时模糊背后内容；
+ * 磨砂模式：静态半透明底（2026-11-29 起不用 BlurView，见 applyFrostedGlass 注释）；
  * 液体模式：LiquidGlassView 透镜折射 + 边缘高光。
  * 找不到模糊目标或库不可用时，退回半透明圆角背景，保证不崩。
  */
@@ -77,26 +75,12 @@ public class GlassPanel extends FrameLayout {
     }
 
     private void applyFrostedGlass() {
-        BlurTarget target = findBlurTarget();
-        if (target == null) {
-            setFallbackBackground();
-            return;
-        }
-        try {
-            BlurView blurView = new BlurView(getContext());
-            blurView.setLayoutParams(new LayoutParams(
-                    LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-            blurView.setBackground(ContextCompat.getDrawable(getContext(), R.drawable.bg_glass_rounded));
-            blurView.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-            blurView.setClipToOutline(true);
-            blurView.setupWith(target)
-                    .setBlurRadius(20f)
-                    .setOverlayColor(ContextCompat.getColor(getContext(), R.color.glass_frosted_overlay));
-            addView(blurView, 0);
-            glassLayer = blurView;
-        } catch (Throwable ignored) {
-            setFallbackBackground();
-        }
+        // 2026-11-29：不能在这里建 BlurView。API 31+ 的 BlurView 走 RenderNodeBlurController，
+        // 它的 blurNode 会引用 target.renderNode，而 target（blur_target）里就装着 GlassPanel 自己
+        // （头部、底部面板和列表每一行都是 GlassPanel），RenderNode 成环，RenderThread 在
+        // prepareTree 里无限递归、栈溢出闪退（SIGSEGV，RenderThread，tombstone_25，2026-11-29 实测）。
+        // 磨砂改用静态半透明底：面板背后本来就是静态渐变，实时模糊和这块底肉眼看不出区别。
+        setFallbackBackground();
     }
 
     private void applyLiquidGlass() {
@@ -121,20 +105,6 @@ public class GlassPanel extends FrameLayout {
     private void setFallbackBackground() {
         setBackground(ContextCompat.getDrawable(getContext(),
                 GlassStyle.isLiquid() ? R.drawable.bg_glass_liquid_fallback : R.drawable.bg_glass_frosted_fallback));
-    }
-
-    /** 在根视图里找 BlurTarget（activity_main.xml 里包住主内容的那层）。 */
-    private BlurTarget findBlurTarget() {
-        try {
-            View root = getRootView();
-            if (root == null) {
-                return null;
-            }
-            View target = root.findViewById(R.id.blur_target);
-            return target instanceof BlurTarget ? (BlurTarget) target : null;
-        } catch (Throwable ignored) {
-            return null;
-        }
     }
 
     private static float dpToPx(Context context, float dp) {
