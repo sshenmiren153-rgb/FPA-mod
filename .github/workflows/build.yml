@@ -35,7 +35,7 @@ jobs:
       - name: Install SDK packages
         run: |
           yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-34" "build-tools;36.0.0" "ndk;26.2.11394342" "ndk;27.0.12077973" "cmake;3.22.1" "cmake;3.30.5"
+          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-34" "build-tools;36.0.0" "ndk;26.2.11394342" "ndk;27.0.12077973" "cmake;3.22.1" "cmake;3.31.6"
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v3
@@ -44,7 +44,7 @@ jobs:
 
       - name: Build, verify and sign
         run: |
-          gradle verifyFpaPackaging packageFpaRelease -PfpaCmakeVersion=3.30.5 -Pfpa.tools.d8="$ANDROID_HOME/build-tools/36.0.0/lib/d8.jar" -Pfpa.tools.androidJar="$ANDROID_HOME/platforms/android-36/android.jar" -Pfpa.tools.zipalign="$ANDROID_HOME/build-tools/36.0.0/zipalign" -Pfpa.tools.apksigner="$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" --stacktrace
+          gradle verifyFpaPackaging packageFpaRelease -PfpaCmakeVersion=3.31.6 -Pfpa.tools.d8="$ANDROID_HOME/build-tools/36.0.0/lib/d8.jar" -Pfpa.tools.androidJar="$ANDROID_HOME/platforms/android-36/android.jar" -Pfpa.tools.zipalign="$ANDROID_HOME/build-tools/36.0.0/zipalign" -Pfpa.tools.apksigner="$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
