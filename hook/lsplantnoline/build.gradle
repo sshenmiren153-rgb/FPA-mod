@@ -15,6 +15,7 @@ android {
         externalNativeBuild {
             cmake {
                 cppFlags ''
+                arguments '-DCMAKE_CXX_SCAN_FOR_MODULES=OFF'
             }
         }
 
