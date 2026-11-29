@@ -320,6 +320,7 @@ public class AppPatchHandler {
                 .setMinSdkVersion(29)
                 .setV1SigningEnabled(true)
                 .setV2SigningEnabled(true)
+                .setV3SigningEnabled(true)
                 .setCertificates((X509Certificate) privateKeyEntry.getCertificate())
                 .setKey(privateKeyEntry.getPrivateKey())
                 .build()).register(target);
@@ -442,6 +443,7 @@ public class AppPatchHandler {
                 .setMinSdkVersion(29)
                 .setV1SigningEnabled(true)
                 .setV2SigningEnabled(true)
+                .setV3SigningEnabled(true)
                 .setCertificates((X509Certificate) privateKeyEntry.getCertificate())
                 .setKey(privateKeyEntry.getPrivateKey())
                 .build()).register(target);
