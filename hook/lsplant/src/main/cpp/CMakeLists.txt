@@ -4,6 +4,10 @@ find_program(CCACHE ccache)
 
 set(CMAKE_CXX_STANDARD 23)
 
+if (NOT DEFINED DEBUG_SYMBOLS_PATH)
+    set(DEBUG_SYMBOLS_PATH ${CMAKE_BINARY_DIR}/symbols)
+endif()
+
 macro(SET_OPTION option value)
     set(${option} ${value} CACHE INTERNAL "" FORCE)
 endmacro()
@@ -66,9 +70,6 @@ target_sources(${PROJECT_NAME}_static PUBLIC FILE_SET CXX_MODULES FILES ${MODULE
 target_include_directories(${PROJECT_NAME}_static PUBLIC include xzutils/include)
 target_include_directories(${PROJECT_NAME}_static PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
-if (NOT DEFINED DEBUG_SYMBOLS_PATH)
-    set(DEBUG_SYMBOLS_PATH ${CMAKE_BINARY_DIR}/symbols)
-endif()
 
 target_link_libraries(${PROJECT_NAME}_static PRIVATE dex_builder_static dobby_static)
 target_link_libraries(${PROJECT_NAME}_static PUBLIC log dobby_static xz_static)
