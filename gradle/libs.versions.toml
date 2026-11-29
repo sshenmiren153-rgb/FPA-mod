@@ -1,5 +1,6 @@
 [versions]
 agp = "8.5.2"
+apkzlib = "8.5.2"
 core = "0.3.0"
 shizuku = "13.1.5"
 junit = "4.13.2"
@@ -25,6 +26,7 @@ appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "a
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+apkzlib = { module = "com.android.tools.build:apkzlib", version.ref = "apkzlib" }
 
 r8_annotations = { module = "com.github.vova7878:R8Annotations", version.ref = "r8_annotations" }
 sun_cleanerstub = { module = "com.github.vova7878:SunCleanerStub", version.ref = "sun_cleanerstub" }
