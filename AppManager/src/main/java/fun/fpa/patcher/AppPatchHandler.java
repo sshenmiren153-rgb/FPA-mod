@@ -11,7 +11,6 @@ import com.android.apksig.DefaultApkSignerEngine;
 import com.android.tools.build.apkzlib.sign.SigningExtension;
 import com.android.tools.build.apkzlib.sign.SigningOptions;
 import com.android.tools.build.apkzlib.zip.AlignmentRules;
-import com.android.tools.build.apkzlib.zip.NestedZip;
 import com.android.tools.build.apkzlib.zip.StoredEntry;
 import com.android.tools.build.apkzlib.zip.ZFile;
 import com.android.tools.build.apkzlib.zip.ZFileOptions;
@@ -418,7 +417,12 @@ public class AppPatchHandler {
         log_print.println("正在加载原始apk中...");
         FileUtils.delete(new File(config.targetApkPath));
         ZFile target = ZFile.openReadWrite(new File(config.targetApkPath),Z_FILE_OPTIONS);
-        NestedZip source = target.addNestedZip(file -> "fpa/source.apk", new File(config.sourceApkPath), false);
+        // 嵌套 zip API 已在新版 apkzlib 中移除，改用整体复制方式（与 writeTargetApkNoNested 相同）：
+        // 原 APK 以 fpa/source.apk 内嵌（对齐规则保证不压缩），其条目逐条复制进目标 APK。
+        ZFile source = ZFile.openReadOnly(new File(config.sourceApkPath));
+        InputStream sourceApkIn = new FileInputStream(config.sourceApkPath);
+        target.add("fpa/source.apk", sourceApkIn);
+        sourceApkIn.close();
 
         //获取key签名
         KeyStore keyStore;
@@ -494,7 +498,9 @@ public class AppPatchHandler {
             if (target.get(name) != null) continue;
             if (name.equals("AndroidManifest.xml")) continue;
             if (isOldSignatureEntry(name)) continue;
-            source.addFileLink(name, name);
+            InputStream entryIn = entry.open();
+            target.add(name, entryIn);
+            entryIn.close();
         }
 
 
